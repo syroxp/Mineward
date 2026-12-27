@@ -69,9 +69,4 @@ You are free to use, study, modify and redistribute the code under its applicabl
 
 **Mineward is the name of this project.** Please distribute independent forks under a distinct name and identity; do not present a fork as an official Mineward release. This branding policy does not remove any rights granted by the applicable software or asset licences, or prohibit truthful attribution. See [BRANDING.md](BRANDING.md).
 
-## Developers
-
-- [syroxp](https://github.com/syroxp) — project maintainer.
-- ChatGPT — development assistance.
-
 Issues and pull requests that improve the game are welcome.
