@@ -16,8 +16,8 @@ jobs:
           set -euo pipefail
           test ! -d engine
           temp="$(mktemp -d)"
-          curl --fail --location --silent --show-error --retry 2 'https://github.com/syroxp/Mineward/releases/download/source-archive-1.26.6/Mineward-1.26.6-Public-Source.zip' -o "$temp/source.zip"
-          printf '%s  %s\n' '0f9c6219452cb3e72ea11523e172846ad298764dd3d675de632e9869b3b834d1' "$temp/source.zip" | sha256sum -c -
+          curl --fail --location --silent --show-error --retry 2 'https://github.com/syroxp/Mineward/releases/download/source-archive-1.26.6/Mineward-1.26.6-Source.zip' -o "$temp/source.zip"
+          printf '%s  %s\n' '0567ec90380ab53e5a738de724b2108edf5362ba51208820cc3333f8b03452a3' "$temp/source.zip" | sha256sum -c -
           SOURCE_ARCHIVE="$temp/source.zip" python3 - <<'PY'
           import os, stat, zipfile
           from pathlib import Path, PurePosixPath
@@ -45,7 +45,7 @@ jobs:
           test "$(git ls-files | wc -l)" -eq 12447
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m 'Import Mineward 1.26.6 complete source'
+          git commit --author='syroxp <237641221+syroxp@users.noreply.github.com>' -m 'Import Mineward 1.26.6 complete source'
           git push origin HEAD:main
           git tag v1.26.6
           git push origin refs/tags/v1.26.6
