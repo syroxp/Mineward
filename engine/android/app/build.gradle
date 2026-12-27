@@ -1,0 +1,144 @@
+apply plugin: 'com.android.application'
+
+android {
+	packagingOptions { jniLibs { useLegacyPackaging true; if (project.hasProperty("minewardReuseNative")) keepDebugSymbols += ["**/*.so"] } }
+	if (!project.hasProperty("minewardReuseNative")) ndkVersion "$ndk_version"
+	defaultConfig {
+		applicationId (project.hasProperty('minewardPolishPreview') ? 'org.mineward.game.v26' : (project.hasProperty('minewardTouchPreview') ? 'org.mineward.game.v25' : (project.hasProperty('minewardBeePreview') ? 'org.mineward.game.bee' : (project.hasProperty('minewardUIPreview') ? 'org.mineward.game.ui' : (project.hasProperty('minewardFixedPreview') ? 'org.mineward.game.fixed' : (project.hasProperty('minewardPreview') ? 'org.mineward.game.preview' : 'org.mineward.game'))))))
+		minSdkVersion 21
+		compileSdk 34
+		targetSdkVersion 35
+		versionName "1.26.6"
+		versionCode 1260600
+	}
+
+	buildFeatures {
+		buildConfig true
+	}
+
+	// load properties
+	Properties props = new Properties()
+	def propfile = file('../local.properties')
+	if (propfile.exists())
+		props.load(new FileInputStream(propfile))
+
+	if (props.getProperty('keystore') != null) {
+		signingConfigs {
+			release {
+				storeFile file(props['keystore'])
+				storePassword props['keystore.password']
+				keyAlias props['key']
+				keyPassword props['key.password']
+			}
+		}
+
+		buildTypes {
+			release {
+				minifyEnabled true
+				signingConfig signingConfigs.release
+			}
+		}
+	}
+
+	// for multiple APKs
+	splits {
+		abi {
+			enable true
+			reset()
+			include 'armeabi-v7a'
+		}
+	}
+
+	compileOptions {
+		sourceCompatibility JavaVersion.VERSION_1_8
+		targetCompatibility JavaVersion.VERSION_1_8
+	}
+	namespace 'net.minetest.minetest'
+}
+
+task prepareAssets() {
+	def assetsFolder = "build/assets"
+	def projRoot = rootDir.parent
+
+	// See issue #4638
+	def unsupportedLanguages = new File("${projRoot}/src/unsupported_language_list.txt").text.readLines()
+
+	doFirst {
+		logger.lifecycle('Preparing assets at {}', assetsFolder)
+	}
+	doLast {
+		copy {
+			from "${projRoot}/minetest.conf.example", "${projRoot}/README.md" into assetsFolder
+		}
+		copy {
+			from "${projRoot}/doc/lgpl-2.1.txt", "${projRoot}/LICENSE.txt", "${projRoot}/COPYING.LESSER", "${projRoot}/../LICENCIAS.md" into assetsFolder
+		}
+		copy {
+			from "${projRoot}/games/unreal" into "${assetsFolder}/games/unreal"
+		}
+		copy {
+			from "${projRoot}/builtin" into "${assetsFolder}/builtin"
+		}
+		copy {
+			from "${projRoot}/client/shaders" into "${assetsFolder}/client/shaders"
+		}
+		copy {
+			from "${projRoot}/irr/media/Shaders" into "${assetsFolder}/client/shaders/Irrlicht"
+		}
+		copy {
+			from "${projRoot}/fonts" include "*.ttf", "*.otf", "*-OFL.txt" into "${assetsFolder}/fonts"
+		}
+		copy {
+			from "${projRoot}/textures/base/pack" into "${assetsFolder}/textures/base/pack"
+		}
+		copy {
+			from "${projRoot}/sounds" into "${assetsFolder}/sounds"
+		}
+
+		// compile translations
+		fileTree("${projRoot}/po").include("**/*.po").grep {
+			it.parentFile.name !in unsupportedLanguages
+		}.forEach { poFile ->
+			def moPath = "${assetsFolder}/locale/${poFile.parentFile.name}/LC_MESSAGES/"
+			file(moPath).mkdirs()
+			exec {
+				commandLine 'msgfmt', '-o', "${moPath}/luanti.mo", poFile
+			}
+		}
+
+		file("${assetsFolder}/.nomedia").text = ""
+	}
+
+	task zipAssets(dependsOn: prepareAssets, type: Zip) {
+		archiveFileName = "assets.zip"
+		from assetsFolder
+		destinationDirectory = file("src/main/assets")
+	}
+}
+
+preBuild.dependsOn zipAssets
+prepareAssets.dependsOn ':native:getDeps'
+
+clean {
+	delete new File("src/main/assets", "assets.zip")
+}
+
+android.testOptions {
+    if (project.hasProperty('minewardLayoutTests')) {
+        unitTests.all {
+            systemProperty 'robolectric.dependency.repo.url', 'https://repo.maven.apache.org/maven2'
+            for (k in ['http.proxyHost','http.proxyPort','https.proxyHost','https.proxyPort','javax.net.ssl.trustStore']) {
+                if (System.getProperty(k) != null) systemProperty k, System.getProperty(k)
+            }
+        }
+    }
+}
+
+dependencies {
+    if (project.hasProperty('minewardLayoutTests')) {
+        testImplementation 'junit:junit:4.13.2'
+        testImplementation 'org.robolectric:robolectric:4.14.1'
+    }
+	implementation project(':native')
+	implementation 'androidx.appcompat:appcompat:1.6.1'
+}

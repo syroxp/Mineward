@@ -1,0 +1,11 @@
+# Mineward 1.26.1 — Android
+- Paquete org.mineward.game, versionCode 1260100; APK de 47,092,385 bytes.
+- SHA-256: f16e9a1b9dacaf28d3d588c94e3781b8bab4c85679d92cb6679f311fce276775
+- Native build: 370/370 tareas, Luanti 5.15.2 + Mineclonia 0.125.0.
+- NDK 29.0.14206865, Android API 21, armeabi-v7a, CMake 3.22.1; JDK 17.0.21.1+2, Gradle 8.13, AGP 8.12.3, SDK 34, build-tools 35.0.0.
+- Firma verificada v1/v2/v3; ambas actividades sensorLandscape. La firma distribuidora no se incluye en fuentes.
+- Pruebas: `python3 tests/startup_screen.py` y `python3 tests/verify_android_release.py /ruta/Mineward-1.26.1-ARMv7.apk /ruta/sdk/build-tools/35.0.0`. Se necesita Pillow para comprobar los píxeles del logotipo.
+- Comprobaciones pasadas: nombre y versión, minSdk21, dos bibliotecas ELF32 ARM, JNI de inicio, dex, logotipo idéntico, recursos de juego y CRC, rotación y firmas.
+- Gradle assembleRelease y lintVitalRelease completados.
+- La app se instala aparte de Unreal: no reemplaza ni elimina sus mundos. El ID interno del juego se mantiene como unreal.
+- Ejecución en el Galaxy A02s físico aún no comprobada.

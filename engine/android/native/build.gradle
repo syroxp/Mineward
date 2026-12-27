@@ -1,0 +1,61 @@
+apply plugin: 'com.android.library'
+apply plugin: 'de.undercouch.download'
+
+android {
+	if (!project.hasProperty("minewardReuseNative")) ndkVersion "$ndk_version"
+	if (project.hasProperty("minewardReuseNative")) packagingOptions { jniLibs { keepDebugSymbols += ["**/*.so"] } }
+	defaultConfig {
+		minSdkVersion 21
+		ndk { abiFilters "armeabi-v7a" }
+		compileSdk 34
+		targetSdkVersion 34
+	}
+
+
+	// supported architectures
+	splits {
+		abi {
+			enable true
+			reset()
+			include 'armeabi-v7a'
+		}
+	}
+
+	buildTypes {
+		release {
+			ndk {
+				debugSymbolLevel (project.hasProperty('minewardReuseNative') ? 'NONE' : 'FULL')
+			}
+		}
+	}
+	namespace 'net.minetest'
+}
+
+// get precompiled deps
+def depsDir = new File(buildDir.parent, 'deps')
+if (project.hasProperty('minewardReuseNative') || new File(depsDir, 'armeabi-v7a').exists()) {
+	task getDeps {
+		doLast { logger.lifecycle('Using existing deps from {}', depsDir) }
+	}
+} else {
+	task downloadDeps(type: Download) {
+		def depsZip = new File(buildDir, 'deps.zip')
+
+		src 'https://github.com/luanti-org/luanti_android_deps/releases/download/latest/deps-lite.zip'
+		dest depsZip
+		overwrite false
+
+		task getDeps(dependsOn: downloadDeps, type: Copy) {
+			depsDir.mkdir()
+			from zipTree(depsZip)
+			into depsDir
+			doFirst { logger.lifecycle('Extracting to {}', depsDir) }
+		}
+	}
+}
+
+preBuild.dependsOn getDeps
+
+clean {
+	delete depsDir
+}

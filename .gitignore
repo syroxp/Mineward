@@ -1,0 +1,17 @@
+# Local build and test outputs
+/build-*/
+/Unreal-linux-x86_64/
+/qa-*/
+/docs/evidencia/
+**/.gradle/
+**/local.properties
+**/build/
+**/__pycache__/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+*.log
